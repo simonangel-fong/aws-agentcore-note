@@ -7,3 +7,11 @@ Note: agentcore cli version: 1.0.3; references in older version, differences mig
 ## AgentCore Runtime
 
 ## AgentCore Harness
+
+---
+
+## Notes
+
+- [AgentCore Architecture](./docs/note/architecture.md)
+- [Dev environment setup](./docs/note/env_config.md)
+- [`agentcore cli` cheapsheet](./docs/cli/cli_cheapsheet.md)
