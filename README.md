@@ -1,23 +1,17 @@
-# aws-bedrock-agentcore
+# AWS AgentCore Notes
 
-A side project that explores AWS bedrock agentcore.
-
-Note: agentcore cli version: 1.0.3; references in older version, differences might show.
-
-## AgentCore Runtime
-
-## AgentCore Harness
+- [Environment setup](./docs/agentcore/env_config.md)
+- [Quickstart](./docs/quickstart.md)
+- [AgentCore Architecture](./docs/agentcore/architecture.md)
+- [`agentcore cli` cheapsheet](./docs/agentcore_cli.md)
 
 ---
 
-## Notes
-
-- [AgentCore Architecture](./docs/agentcore/architecture.md)
-  - [Runtime](./docs/agentcore/runtime.md)
-  - [Gateway](./docs/agentcore/gateway.md)
-  - [Memory](./docs/agentcore/memory.md)
-  - [Identity](./docs/agentcore/identity.md)
-  - [Tool](./docs/agentcore/tool.md)
-  - [Observability](./docs/agentcore/observability.md)
-- [Dev environment setup](./docs/agentcore/env_config.md)
-- [`agentcore cli` cheapsheet](./docs/cli/cli_cheapsheet.md)
+- [AgentCore harness](./docs/harness.md)
+- Capabilities
+  - [Runtime](./docs/runtime.md)
+  - [Gateway](./docs/gateway.md)
+  - [Memory](./docs/memory.md)
+  - [Identity](./docs/identity.md)
+  - [Tool](./docs/tool.md)
+  - [Observability](./docs/observability.md)
