@@ -1,13 +1,13 @@
 # AgentCore: agentcore cli
 
-[Back](../../README.md)
+[Back](../README.md)
 
 - [AgentCore: agentcore cli](#agentcore-agentcore-cli)
-  - [Cheapsheet](#cheapsheet)
+  - [Cheapsheets](#cheapsheets)
 
 ---
 
-## Cheapsheet
+## Cheapsheets
 
 | Command                              | Desc                     |
 | ------------------------------------ | ------------------------ |
