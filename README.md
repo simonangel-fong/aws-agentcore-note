@@ -1,8 +1,8 @@
 # AWS AgentCore Notes
 
-- [Environment setup](./docs/agentcore/env_config.md)
+- [Environment setup](./docs/env.md)
 - [Quickstart](./docs/quickstart/quickstart.md)
-- [AgentCore Architecture](./docs/agentcore/architecture.md)
+- [AgentCore Architecture](./docs/architecture.md)
 - [`agentcore cli` cheapsheet](./docs/agentcore_cli.md)
 
 ---
@@ -12,6 +12,7 @@
   - [Skill](./docs/harness/skills.md)
   - [Memory](./docs/harness/memory.md)
   - [Environment and filesystem](./docs/harness/env_fss.md)
+  - [Interactive shells](./docs/harness/shell.md)
 - Capabilities
   - [Runtime](./docs/runtime.md)
   - [Gateway](./docs/gateway.md)

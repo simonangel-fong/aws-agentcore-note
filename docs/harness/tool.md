@@ -1,8 +1,8 @@
-# AgentCore - Harness Tool
+# AgentCore Harness - Tool
 
 [Back](../../README.md)
 
-- [AgentCore - Harness Tool](#agentcore---harness-tool)
+- [AgentCore Harness - Tool](#agentcore-harness---tool)
   - [Tools](#tools)
     - [`allowedTools` parameter](#allowedtools-parameter)
   - [Lab: Tools - Web Search](#lab-tools---web-search)

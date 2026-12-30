@@ -1,8 +1,8 @@
-# AgentCore - Harness Skills
+# AgentCore Harness - Skills
 
 [Back](../../README.md)
 
-- [AgentCore - Harness Skills](#agentcore---harness-skills)
+- [AgentCore Harness - Skills](#agentcore-harness---skills)
   - [Skills](#skills)
     - [AWS skills](#aws-skills)
     - [Git (HTTPS) skills](#git-https-skills)

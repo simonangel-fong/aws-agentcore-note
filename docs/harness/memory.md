@@ -1,8 +1,8 @@
-# AgentCore - Harness Memory
+# AgentCore Harness - Memory
 
 [Back](../../README.md)
 
-- [AgentCore - Harness Memory](#agentcore---harness-memory)
+- [AgentCore Harness - Memory](#agentcore-harness---memory)
   - [Memory](#memory)
     - [Managed memory](#managed-memory)
     - [Existing memory](#existing-memory)

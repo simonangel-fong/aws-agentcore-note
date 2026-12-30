@@ -1,8 +1,8 @@
-# AgentCore - Harness Environment and filesystem
+# AgentCore Harness - Environment and filesystem
 
 [Back](../../README.md)
 
-- [AgentCore - Harness Environment and filesystem](#agentcore---harness-environment-and-filesystem)
+- [AgentCore Harness - Environment and filesystem](#agentcore-harness---environment-and-filesystem)
   - [Environment and filesystem](#environment-and-filesystem)
     - [Run commands](#run-commands)
     - [Custom environment](#custom-environment)
