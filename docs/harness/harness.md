@@ -1,12 +1,15 @@
-# AgentCore - harness
+# AgentCore - Harness
 
-[back](../../README.md)
+[Back](../../README.md)
 
-- [AgentCore - harness](#agentcore---harness)
+- [AgentCore - Harness](#agentcore---harness)
   - [AgentCore harness](#agentcore-harness)
   - [Quickstart](#quickstart)
     - [AgentCore CLI](#agentcore-cli)
     - [Terraform](#terraform)
+  - [Models and instructions](#models-and-instructions)
+  - [Lifecycle hooks](#lifecycle-hooks)
+    - [Configure hooks](#configure-hooks)
 
 ---
 
@@ -240,3 +243,90 @@ aws logs delete-log-group \
 
 terraform destroy
 ```
+
+---
+
+## Models and instructions
+
+- config-based model:
+  - reusable configuration **on the harness**, overrides **at invocation time**.
+    - can test multiple model, prompt, and tool combinations without redeploying.
+
+---
+
+
+## Lifecycle hooks
+
+- `Lifecycle hooks`
+  - **send an event** to an `AWS Lambda function`, `Amazon SNS topic`, or `Amazon EventBridge` event bus at a defined point in the harness agent loop. 
+  - Use hooks to **validate** an invocation or tool call, **record** activity in another system, or start an **asynchronous workflow**.
+- configured with `CreateHarness` or `UpdateHarness`. 
+  - not available as an `InvokeHarness` **override**. 
+- supports up to 20 hooks, and each hook name must be unique within the harness.
+
+---
+
+- Lifecycle event
+  - `before_invocation`
+  - `before_tool_call`
+  - `after_tool_call`
+  - `after_invocation`
+
+- support the following target types:
+  - AWS Lambda
+  - Amazon SNS
+  - Amazon EventBridge
+
+---
+
+### Configure hooks
+
+- hooks.json
+
+```json
+[
+  {
+    "beforeInvocation": {
+      "name": "validate_request",
+      "target": {
+        "lambda": {
+          "arn": "arn:aws:lambda:us-west-2:123456789012:function:validate-harness-request",
+          "timeoutSeconds": 5,
+          "failureMode": "deny"
+        }
+      }
+    }
+  },
+  {
+    "afterToolCall": {
+      "name": "record_tool_result",
+      "target": {
+        "sns": {
+          "arn": "arn:aws:sns:us-west-2:123456789012:harness-tool-events"
+        }
+      }
+    }
+  },
+  {
+    "afterInvocation": {
+      "name": "record_invocation",
+      "target": {
+        "eventBridge": {
+          "arn": "arn:aws:events:us-west-2:123456789012:event-bus/harness-events"
+        }
+      }
+    }
+  }
+]
+```
+
+- apply hook
+
+```sh
+aws bedrock-agentcore-control update-harness \
+  --harness-id "MyHarness-UuFdkQoXSL" \
+  --hooks file://hooks.json
+```
+
+---
+

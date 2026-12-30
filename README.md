@@ -7,7 +7,11 @@
 
 ---
 
-- [AgentCore harness](./docs/harness/harness.md)
+- [AgentCore Harness](./docs/harness/harness.md)
+  - [Tool](./docs/harness/tool.md)
+  - [Skill](./docs/harness/skills.md)
+  - [Memory](./docs/harness/memory.md)
+  - [Environment and filesystem](./docs/harness/env_fss.md)
 - Capabilities
   - [Runtime](./docs/runtime.md)
   - [Gateway](./docs/gateway.md)
