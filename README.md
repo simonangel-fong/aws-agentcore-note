@@ -21,6 +21,7 @@
 - [AgentCore Runtime](./docs/runtime/runtime.md)
   - [Service Contract](./docs/runtime/service_contract.md)
   - [IAM](./docs/runtime/iam.md)
+  - [Deploy Runtime](./docs/runtime/deploy.md)
 
 - Capabilities
   - [Gateway](./docs/gateway.md)

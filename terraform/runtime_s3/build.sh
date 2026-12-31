@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-AGENT_DIR=../../agentcore-cli/RuntimeProject/app/agent
+AGENT_DIR=./agent
 
 rm -rf build
 mkdir build
