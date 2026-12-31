@@ -15,6 +15,8 @@
     - [Capacity provider](#capacity-provider)
   - [microVMs vs Instances](#microvms-vs-instances)
   - [Lab: AgentCore Runtime](#lab-agentcore-runtime)
+    - [AgentCore CLI](#agentcore-cli)
+    - [Terraform](#terraform)
   - [Features](#features)
   - [Deployment Steps](#deployment-steps)
   - [Entrypoint pattern](#entrypoint-pattern)
@@ -315,35 +317,184 @@ agentcore deploy
 
 ## Lab: AgentCore Runtime
 
+### AgentCore CLI
+
 - `--template agent-python-strands`: 
   - uses the Strands Agents SDK and Amazon Bedrock
   - The template creates a **Python CodeZip Runtime named agent**, adds an `AgentCore Memory` resource, and installs the **project dependencies**.
 
 ```sh
+cd agentcore-cli
+
 # create project
 agentcore create    \
   --name RuntimeProject  \
-  --template agent-python-strands
+  --template agent-python-strands \
+  --skip-git
 
-# Start the Runtime locally and open the Agent Inspector:
-cd MyProject
+# start the Runtime locally and open the Agent Inspector
+cd RuntimeProject
 agentcore dev --mode browser
+
+# build agent
+agentcore build
+
+# deploy agent
+agentcore deploy
+
+# Check the deployed resources
+agentcore status
+
+# Invoke the deployed Runtime
+agentcore invoke --runtime agent \
+  --payload '{"prompt":"Hello, what can you do?"}'
+
+# clean up
+agentcore remove all --yes
+agentcore deploy --yes
 ```
 
+---
 
+### Terraform
 
+- Deploy the same agent with Terraform instead of `agentcore deploy`.
+- Prerequisites: Terraform 1.5 or later, AWS CLI v2 with credentials configured, uv, the AgentCore CLI (to invoke) and model access.
 
+- Code: [terraform/runtime](../../terraform/runtime/)
 
+```txt
+runtime/
+├── 01_variables.tf         # region, name prefix
+├── 02_locals.tf            # terraform local variables
+├── 03_providers.tf         # terraform providers
+├── 04_data.tf              # terraform data source
+├── 05_outputs.tf           # terraform output
+├── build.sh                # packages the agent in build/
+├── iam.tf                  # execution role
+└── main.tf                 # S3 bucket for the code, AgentCore Memory and Runtime
+```
 
+- What `agentcore deploy` creates, and its Terraform equivalent:
 
+| AgentCore CLI                    | Terraform                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------ |
+| `agentcore build`                | `build.sh` + `archive_file`                                                    |
+| Code zip in the CDK asset bucket | `aws_s3_bucket` + `aws_s3_object`                                              |
+| Execution role                   | `aws_iam_role` + `aws_iam_role_policy`                                         |
+| AgentCore Memory                 | `aws_bedrockagentcore_memory` + one `aws_bedrockagentcore_memory_strategy` each |
+| Runtime                          | `aws_bedrockagentcore_agent_runtime`                                           |
 
+- `main.tf`: the Runtime
 
+```hcl
+resource "aws_bedrockagentcore_agent_runtime" "agent" {
+  agent_runtime_name = "${var.name}_agent"
+  role_arn           = aws_iam_role.agent.arn
 
+  agent_runtime_artifact {
+    code_configuration {
+      runtime     = "PYTHON_3_14"
+      entry_point = ["opentelemetry-instrument", "main.py"] # start with tracing
 
+      code {
+        s3 {
+          bucket     = aws_s3_object.agent.bucket
+          prefix     = aws_s3_object.agent.key
+          version_id = aws_s3_object.agent.version_id # new zip = new Runtime version
+        }
+      }
+    }
+  }
 
+  # Read by memory/session.py
+  environment_variables = {
+    MEMORY_AGENTMEMORY_ID = aws_bedrockagentcore_memory.agent.id
+  }
 
+  network_configuration {
+    network_mode = "PUBLIC"
+  }
 
+  protocol_configuration {
+    server_protocol = "HTTP"
+  }
 
+  depends_on = [
+    aws_iam_role_policy.agent,
+    aws_bedrockagentcore_memory_strategy.episodic,
+  ]
+}
+```
+
+- Build
+  - `build.sh` reuses the agent code of the CLI lab: `agentcore-cli/RuntimeProject/app/agent`.
+  - Runtime runs on **ARM64 Linux**, so the script downloads ARM64 dependencies.
+
+```sh
+cd terraform/runtime
+
+./build.sh
+```
+
+- Deploy
+
+```sh
+terraform init
+terraform validate
+terraform plan
+# Plan: 9 to add, 0 to change, 0 to destroy.
+
+terraform apply
+```
+
+- To deploy a code change, run `./build.sh` and `terraform apply` again. This creates a new Runtime version, and the `DEFAULT` endpoint moves to it.
+
+- Invoke
+  - With the Runtime ARN, the command does not need an AgentCore project.
+
+```sh
+SESSION_ID="$(uuidgen)"
+
+agentcore invoke \
+  --region "$(terraform output -raw region)" \
+  --runtime "$(terraform output -raw runtime_arn)" \
+  --session-id "$SESSION_ID" \
+  --payload '{"prompt":"My name is Alex. What is 17 + 25?","actorId":"alex"}'
+```
+
+- Reuse the session ID to continue the conversation:
+
+```sh
+agentcore invoke \
+  --region "$(terraform output -raw region)" \
+  --runtime "$(terraform output -raw runtime_arn)" \
+  --session-id "$SESSION_ID" \
+  --payload '{"prompt":"What is my name?","actorId":"alex"}'
+```
+
+- View logs
+
+```sh
+aws logs tail "/aws/bedrock-agentcore/runtimes/$(terraform output -raw runtime_id)-DEFAULT" \
+  --region "$(terraform output -raw region)" \
+  --since 30m
+```
+
+- Clean up
+  - AgentCore creates the log group, not Terraform, so delete it first, while the outputs still exist.
+  - `terraform destroy` also deletes the memory and everything stored in it.
+
+```sh
+# remove log group
+aws logs delete-log-group \
+  --region "$(terraform output -raw region)" \
+  --log-group-name "/aws/bedrock-agentcore/runtimes/$(terraform output -raw runtime_id)-DEFAULT"
+
+terraform destroy
+```
+
+---
 
 ## Features
 

@@ -18,7 +18,6 @@
   - [Endpoint](./docs/harness/endpoint.md)
   - [Security](./docs/harness/security.md)
 
-
 - [AgentCore Runtime](./docs/runtime/runtime.md)
   - [Service Contract](./docs/runtime/service_contract.md)
   - [IAM](./docs/runtime/iam.md)
