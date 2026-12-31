@@ -10,6 +10,8 @@
   - [Models and instructions](#models-and-instructions)
   - [Lifecycle hooks](#lifecycle-hooks)
     - [Configure hooks](#configure-hooks)
+  - [Export to code](#export-to-code)
+  - [harness vs. Runtime](#harness-vs-runtime)
 
 ---
 
@@ -329,3 +331,45 @@ aws bedrock-agentcore-control update-harness \
 ```
 
 ---
+
+## Export to code
+
+- support export harness to code, to generate editable Python agent code from your managed Harness configuration. 
+  - The code uses the `Strands` framework and can run on `AgentCore Runtime`.
+
+- Examples:
+
+```sh
+# Export a deployed harness into the current project
+agentcore export harness --arn arn:aws:bedrock-agentcore:us-east-1:123456789012:harness/MyHarness-AbCdEf1234
+
+# Export a harness declared in the current project
+agentcore export harness --name MyHarness
+
+# Export with a custom agent name
+agentcore export harness \
+  --name MyHarness \
+  --target-agent-name MyProductionAgent
+```
+
+---
+
+## harness vs. Runtime
+
+- `Harness`: configuration, no code.
+- `Runtime`: you write code, usually with the AgentCore SDK plus your framework.
+
+- `AgentCore Runtime`:
+  - a **serverless hosting environment**. 
+  - You **bring agent code** - written in any framework or no framework - wrap it with the AgentCore SDK’s `BedrockAgentCoreApp` entrypoint, package it into a container, push it to Amazon ECR, and deploy. 
+  - The **orchestration loop** is yours. 
+    - To use any other AgentCore primitive (Memory, Gateway, Browser, Code Interpreter, outbound Identity), you **call it from your code**, typically through the `AgentCore SDK`. 
+  - `Runtime` provides the **infrastructure** - isolation, scaling, sessions, auth gating, and observability plumbing - while the **agent logic is code you write**.
+
+---
+
+- `AgentCore harness`:
+  - a **managed** agent harness - the **orchestration loop** itself is provided, powered **by Strands Agents**. 
+  - You **declare** what the agent is (model, system prompt, tools, memory, limits) **as configuration**, and AgentCore runs the loop. 
+  - Most **features** are a **single config** field: switching a model or adding a tool is a **config change**, not a redeploy. 
+  - The harness is a managed abstraction that runs inside `Runtime - CloudTrail` records harness operations under `AWS::BedrockAgentCore::Runtime`.

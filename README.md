@@ -13,8 +13,17 @@
   - [Memory](./docs/harness/memory.md)
   - [Environment and filesystem](./docs/harness/env_fss.md)
   - [Interactive shells](./docs/harness/shell.md)
+  - [Monitoring](./docs/harness/monitoring.md)
+  - [Costs](./docs/harness/cost.md)
+  - [Endpoint](./docs/harness/endpoint.md)
+  - [Security](./docs/harness/security.md)
+
+
+- [AgentCore Runtime](./docs/runtime/runtime.md)
+  - [Service Contract](./docs/runtime/service_contract.md)
+  - [IAM](./docs/runtime/iam.md)
+
 - Capabilities
-  - [Runtime](./docs/runtime.md)
   - [Gateway](./docs/gateway.md)
   - [Memory](./docs/memory.md)
   - [Identity](./docs/identity.md)
