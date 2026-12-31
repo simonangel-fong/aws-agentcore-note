@@ -1,0 +1,7 @@
+.terraform.lock.hcl
+.terraform/
+build/
+*.zip
+response.json
+*.tfstate
+*.tfstate.backup
