@@ -22,6 +22,7 @@
   - [Service Contract](./docs/runtime/service_contract.md)
   - [IAM](./docs/runtime/iam.md)
   - [Deploy Runtime](./docs/runtime/deploy.md)
+  - [MCP servers](./docs/runtime/mcp.md)
 
 - Capabilities
   - [Gateway](./docs/gateway.md)
