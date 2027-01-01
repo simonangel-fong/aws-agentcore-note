@@ -22,7 +22,11 @@
   - [Service Contract](./docs/runtime/service_contract.md)
   - [IAM](./docs/runtime/iam.md)
   - [Deploy Runtime](./docs/runtime/deploy.md)
-  - [MCP servers](./docs/runtime/mcp.md)
+  - [File Systems](./docs/runtime/fs.md)
+  - Instances compute type
+    - [privilege mode](./docs/runtime/privilege_mode.md)
+- [AgentCore Memory](./docs/memory/memory.md)
+- [MCP servers](./docs/runtime/mcp.md)
 
 - Capabilities
   - [Gateway](./docs/gateway.md)

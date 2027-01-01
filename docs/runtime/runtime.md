@@ -14,6 +14,9 @@
   - [compute type - Instances](#compute-type---instances)
     - [Capacity provider](#capacity-provider)
   - [microVMs vs Instances](#microvms-vs-instances)
+  - [Session](#session)
+    - [session lifecycle](#session-lifecycle)
+    - [Session pinning](#session-pinning)
   - [Features](#features)
   - [Deployment Steps](#deployment-steps)
   - [Entrypoint pattern](#entrypoint-pattern)
@@ -311,15 +314,90 @@ agentcore deploy
 
 ---
 
+## Session
 
+- By default, the compute (`microVM`) associated with a session is **ephemeral**. 
+  - Any data stored in **memory or written to disk** persists **only for the compute lifecycle**. 
+  - This includes conversation history, user preferences, intermediate calculation results, and any other state information your agent maintains.
 
+- Sessions last up to **8 hours** for each lifecycle on `microVMs`, or up to **14 days** on `Instances`. 
 
+- Use session:
+  - Generate a **unique `session ID`** for each **user or conversation** with at least **33 characters**
+  - Pass the **same** `session ID` for all related invocations
+    - ensure that context is **maintained across the conversation**
+  - Use **different** `session IDs` for **different** users or conversations
 
+- example
 
+```sh
+# First message in a conversation
 
+response1 = agent_core_client.InvokeAgentRuntime(
+   agentRuntimeArn=agent_arn,
+   runtimeSessionId="user-123456-conversation-12345678", # or uuid.uuid4()
+   payload=json.dumps({"prompt": "Tell me about AWS"}).encode()
+)
 
+# Follow-up message in the same conversation reuses the runtimeSessionId.
 
+response2 = agent_core_client.InvokeAgentRuntime(
+   agentRuntimeArn=agent_arn,
+   runtimeSessionId="user-123456-conversation-12345678", # or uuid.uuid4()
+   payload=json.dumps({"prompt": "How does it compare to other cloud providers"}).encode()
+)
+```
 
+- `MicroVM stickiness`: 
+  - Amazon Bedrock AgentCore uses the `session header` to **route requests** to the **same** `microVM` instance. 
+  - Clients must **capture** the `session ID` returned in the response and **include** it in all subsequent requests to **ensure session affinity**. 
+  - Without a consistent `session ID`, each request may be routed to a new microVM, which may result in additional latency due to cold starts.
+
+---
+
+### session lifecycle
+
+- **Session creation**
+  - A new session is created **on the first invoke** with a unique `runtimeSessionId` provided by your application. 
+  - AgentCore Runtime provisions a **dedicated execution environment** (`microVM`) for each session. 
+  - **Context** is preserved between invocations to the **same session**. 
+
+- **Session states**
+  - Session state is **determined by the compute lifecycle**
+  - `Active`: 
+    - Either **processing a sync request**, **executing a command**, or **doing background tasks**. 
+      - **Sync invocation** and **command execution** activity is automatically tracked based on invocations to a runtime session. 
+      - **Background tasks** are communicated by the agent code by responding with "HealthyBusy" status in pings.
+
+  - `Idle`: 
+    - When **not processing any requests or background tasks**. 
+    - The session has completed processing but **remains available** for future invocations.
+  
+  - `Stopped`: 
+    - The **compute (microVM)** provisioned for the session has been **terminated** and the session is stopped.
+    - caused by
+      - **inactivity** (default 15 minutes)
+      - **max compute lifetime** (default 8 hours)
+      - **explicit stop** by invoking the `StopRuntimeSession` API
+      - the compute is deemed **unhealthy** based on health checks
+
+- The session transitions **back to** `Active` on the **next invocation** and a **new compute** is provisioned, with the same lifecycle configuration (i.e. `idleRuntimeSessionTimeout` and `maxLifetime` that can be up to another 8 hours). 
+- The session itself **remains valid until** the `AgentCore Runtime ARN` is **deleted**. 
+- If the runtime is configured with `session storage`, filesystem data at the configured mount path **persists** across stop/resume cycles.
+
+---
+
+### Session pinning
+
+- `session pinning`
+  - AgentCore Runtime associates the `session` with the **user identity** of the request that creates it. 
+  - If **another user** sends a request with the same `runtimeSessionId`, AgentCore Runtime **rejects** the request. 
+  - This prevents one user from reaching another user’s session by reusing or guessing its session ID.
+
+- Inbound authentication:
+  - JSON Web Token (JWT) bearer token
+  - AWS Signature Version 4 (SigV4) with the `X-Amzn-Bedrock-AgentCore-Runtime-User-Id` header
+  - SigV4 without the `X-Amzn-Bedrock-AgentCore-Runtime-User-Id` header
 
 
 
