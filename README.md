@@ -30,6 +30,7 @@
   - [Deploy Memory](./docs/memory/deploy.md)
 
 - [AgentCore Gateway](./docs/gateway/gateway.md)
+- [AgentCore Identity](./docs/identity/identity.md)
 
 - [MCP servers](./docs/runtime/mcp.md)
 
