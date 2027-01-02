@@ -25,7 +25,12 @@
   - [File Systems](./docs/runtime/fs.md)
   - Instances compute type
     - [privilege mode](./docs/runtime/privilege_mode.md)
+
 - [AgentCore Memory](./docs/memory/memory.md)
+  - [Deploy Memory](./docs/memory/deploy.md)
+
+- [AgentCore Gateway](./docs/gateway/gateway.md)
+
 - [MCP servers](./docs/runtime/mcp.md)
 
 - Capabilities
